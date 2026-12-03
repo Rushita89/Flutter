@@ -1,0 +1,68 @@
+import '../models/tutor.dart';
+
+final List<Tutor> tutorsData = [
+  Tutor(
+    name: 'Aarav Patel',
+    subject: 'Mathematics',
+    city: 'Ahmedabad',
+    ratePerHour: 400,
+    rating: 4.8,
+    experienceYears: 5,
+  ),
+  Tutor(
+    name: 'Diya Shah',
+    subject: 'Science',
+    city: 'Surat',
+    ratePerHour: 500,
+    rating: 4.6,
+    experienceYears: 4,
+  ),
+  Tutor(
+    name: 'Rohan Mehta',
+    subject: 'English',
+    city: 'Vadodara',
+    ratePerHour: 300,
+    rating: 4.3,
+    experienceYears: 3,
+  ),
+  Tutor(
+    name: 'Anaya Desai',
+    subject: 'Computer',
+    city: 'Rajkot',
+    ratePerHour: 700,
+    rating: 4.9,
+    experienceYears: 6,
+  ),
+  Tutor(
+    name: 'Krish Joshi',
+    subject: 'Mathematics',
+    city: 'Surat',
+    ratePerHour: 450,
+    rating: 4.5,
+    experienceYears: 4,
+  ),
+  Tutor(
+    name: 'Isha Trivedi',
+    subject: 'Science',
+    city: 'Ahmedabad',
+    ratePerHour: 600,
+    rating: 4.2,
+    experienceYears: 7,
+  ),
+  Tutor(
+    name: 'Vivaan Shah',
+    subject: 'English',
+    city: 'Rajkot',
+    ratePerHour: 800,
+    rating: 4.7,
+    experienceYears: 5,
+  ),
+  Tutor(
+    name: 'Myra Patel',
+    subject: 'Computer',
+    city: 'Vadodara',
+    ratePerHour: 900,
+    rating: 4.4,
+    experienceYears: 8,
+  ),
+];
