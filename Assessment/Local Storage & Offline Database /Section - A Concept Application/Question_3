@@ -1,0 +1,98 @@
+Question: Justify the choice of GridView.builder for the Home tab and ListView.builder for the Search results screen. Explain how the 
+crossAxisCount and itemExtent properties affect scroll performance and describe what happens if Column is used instead of a builder 
+constructor for a list of 200 items.
+
+Answer:
+1. Why use GridView.builder for the Home tab?:
+GridView.builder is suitable for the Home tab because restaurants need to be displayed in a two-column grid layout.
+-> Displays restaurants in two columns.
+
+-> Uses available screen width efficiently.
+
+-> Builds items only when they are needed on the screen.
+
+-> Supports smooth scrolling for large restaurant lists.
+
+Example:
+GridView.builder(
+  gridDelegate:
+      SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: 2,
+    crossAxisSpacing: 10,
+    mainAxisSpacing: 10,
+  ),
+  itemCount: restaurants.length,
+  itemBuilder: (context, index) {
+    return RestaurantCard(
+      restaurant: restaurants[index],
+    );
+  },
+)
+
+2. Why use ListView.builder for Search results?:
+ListView.builder is suitable for the Search results screen because restaurants should appear in a single-column vertical list.
+-> Displays one restaurant per row.
+
+-> Makes search results easy to read.
+
+-> Builds only visible items and nearby items as needed.
+
+-> Efficiently handles large numbers of search results.
+
+Example:
+ListView.builder(
+  itemCount: restaurants.length,
+  itemExtent: 120,
+  itemBuilder: (context, index) {
+    return RestaurantCard(
+      restaurant: restaurants[index],
+    );
+  },
+)
+
+3. How do crossAxisCount and itemExtent affect performance?:
+Property:	            Meaning:	                             Effect:
+crossAxisCount	      Number of columns in GridView	         Controls how many items appear in each row.
+
+itemExtent	          Fixed height of each ListView          Helps Flutter calculate item positions efficiently.
+                      item when scrolling vertically	
+
+crossAxisCount:
+-> crossAxisCount: 2 displays two restaurant cards per row.
+
+-> Increasing the column count displays more cards across the screen.
+
+-> It mainly controls grid layout rather than directly improving rendering performance.
+
+itemExtent:
+-> Gives every list item a fixed height.
+
+-> Helps Flutter calculate scroll positions without measuring each item's height.
+
+-> Improves scrolling efficiency when all items have the same height.
+
+4. What happens if Column is used for 200 items?:
+If we use Column instead of ListView.builder for 200 restaurant items:
+1. All 200 widgets are created at once.
+
+2. More memory is consumed.
+
+3. Initial rendering can become slower.
+
+4. If the content exceeds the screen height, it may show a RenderFlex overflow error unless scrolling is added.
+
+5. Scrolling becomes less efficient because all children are built upfront.
+
+ListView.builder solves this problem by creating items lazily as they are needed.
+
+5. Final comparison:
+Feature:	              GridView.builder:	   ListView.builder:
+Layout	                Grid	               Single column
+
+Home screen	            Best choice	         Not ideal for two columns
+
+Search screen	          Not required	       Best choice
+
+Item creation	          Lazy	               Lazy
+
+Large datasets	        Efficient	           Efficient
