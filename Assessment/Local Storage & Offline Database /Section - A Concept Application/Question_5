@@ -1,0 +1,85 @@
+Question: Explain why SharedPreferences is appropriate for storing the last delivery address but not for the order history. What specific 
+structural limitation of SharedPreferences causes it to fail when the data has multiple fields per record and what does SQLite offer that 
+resolves this?
+
+Answer:
+1. Why use SharedPreferences for the last delivery address?:
+SharedPreferences is suitable for storing small amounts of simple data as key-value pairs.
+
+In this food delivery app, we can store the user's last selected delivery address because it is a single piece of information.
+
+Example:
+final prefs = await SharedPreferences.getInstance();
+
+await prefs.setString(
+  'delivery_address',
+  'Rajkot, Gujarat',
+);
+
+To retrieve the saved address:
+String? address = prefs.getString('delivery_address');
+
+Advantages:
+-> Simple to implement.
+
+-> Stores data permanently across app restarts.
+
+-> Suitable for small settings and preferences.
+
+-> Easy to retrieve using a key.
+
+2. Why is SharedPreferences not suitable for order history?:
+Order history contains multiple records and each record has multiple fields, such as:
+-> Order ID
+
+-> Item name
+
+-> Quantity
+
+-> Price
+
+-> Order timestamp
+
+SharedPreferences is not designed to manage complex relational data.
+
+Its main structural limitation is that it provides key-value storage rather than a structured relational database with rows, columns 
+and relationships.
+
+Although it can store JSON strings or lists, managing, updating, searching and filtering many complex order records becomes difficult.
+
+3. Why use SQLite for order history?:
+SQLite is a relational database that stores information in tables containing rows and columns.
+
+We can create an orders table:
+id	 item_name	quantity	timestamp
+1	   Pizza	      2	      2026-12-05
+2	   Burger	      1	      2026-12-05
+3	   Sandwich	    3	      2026-12-06
+
+Example SQL table:
+CREATE TABLE orders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  item_name TEXT,
+  quantity INTEGER,
+  timestamp TEXT
+);
+
+Advantages of SQLite:
+1. Stores multiple order records in structured tables.
+
+2. Supports searching and filtering using SQL queries.
+
+3. Allows inserting, updating, and deleting records.
+
+4. Maintains data permanently across app restarts.
+
+5. Supports relationships between multiple tables.
+
+4. Comparison:
+Feature:	           SharedPreferences:	            SQLite:
+Storage type	       Key-value	                    Relational database
+Data	               Simple values	                Structured records
+Multiple fields	     Not directly structured	      Supported
+Searching	           Limited	                      SQL queries
+Order history	       Not recommended	              Suitable
+Delivery address	   Suitable	                      Possible but unnecessary
