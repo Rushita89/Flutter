@@ -1,0 +1,109 @@
+Question: Walk through the asynchronous sequence of the delete operation: how you call the database method, how you update the widget's 
+state and how you handle the scenario where the database throws an exception midway through the operation.
+
+Answer:
+1. Asynchronous delete operation in Flutter:
+In a food delivery app, deleting a cancelled order from SQLite may take some time. Therefore we use async and await so the application 
+does not freeze while the database operation is running.
+
+The sequence involves three main steps:
+1. Call the database delete method.
+
+2. Update the screen after successful deletion.
+
+3. Handle exceptions using try-catch.
+
+2. Step - 1 Create a delete method in DBHelper:
+In db_helper.dart, create a method that deletes an order using its ID.
+Future<int> deleteOrder(int id) async {
+  final db = await database;
+
+  return await db.delete(
+    'orders',
+    where: 'id = ?',
+    whereArgs: [id],
+  );
+}
+
+Here:
+-> Future<int> returns the number of deleted rows.
+
+-> async allows asynchronous execution.
+
+-> await waits for the database operation.
+
+-> whereArgs safely passes the order ID.
+
+3. Step 2: Call the method and update the screen:
+In the Orders screen, use a method with async and await.
+
+Future<void> deleteOrder(int id) async {
+  try {
+    await DBHelper.instance.deleteOrder(id);
+
+    setState(() {
+      orders.removeWhere(
+        (order) => order['id'] == id,
+      );
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Order deleted successfully')),
+    );
+
+  } catch (e) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Failed to delete order')),
+    );
+  }
+}
+
+Explanation:
+-> await waits until SQLite completes the deletion.
+
+-> After successful deletion, setState() refreshes the list.
+
+-> removeWhere() removes the deleted order from the displayed list.
+
+-> catch handles database errors and displays an error message.
+
+4. Step 3: Handle database exceptions:
+Sometimes SQLite may throw an exception because of:
+-> Database connection problems.
+
+-> Incorrect table names.
+
+-> Invalid SQL queries.
+
+-> Database operation failures.
+
+We use try-catch to prevent the application from crashing.
+
+If deletion fails:
+-> The order remains in the database.
+
+-> The UI should not remove the order.
+
+-> An error message is displayed.
+
+-> The user can try again.
+
+5. Asynchronous execution sequence:
+                                               User taps Cancel Order
+                                                         ↓
+                                            Call DBHelper.deleteOrder(id)
+                                                         ↓
+                                               await SQLite deletion
+                                                         ↓
+
+                         Success:                                             Exception
+                         setState()                                           catch (e)
+          Remove order from list and show success message.        Keep order in list and show error message
+
+6. Important point:
+-> If you want the list to refresh immediately before the database operation finishes, you can use an optimistic UI update.
+
+-> However, you must keep a copy of the deleted order so that it can be restored if SQLite deletion fails.
+
+-> For a beginner-friendly application, waiting for successful deletion before calling setState() is simpler and safer.
+
