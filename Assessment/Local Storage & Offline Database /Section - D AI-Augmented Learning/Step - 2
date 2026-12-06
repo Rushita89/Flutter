@@ -1,0 +1,209 @@
+1. Exact prompt given to the AI tool:
+Create a Flutter food order app using SQLite and the sqflite package. Create an orders table with id, item_name and quantity columns. 
+Insert at least 3 hardcoded sample records on the first app launch, checking whether the table is empty before inserting. Display all 
+records in a ListView on the main screen. When the user taps a record, show a dialog to update its quantity and refresh the list after 
+updating. Add a delete button for each record. Use async/await for database operations and update the UI immediately after deleting a 
+record.
+
+2. AI's original code:
+The issue was in the database getter. The AI checked whether the table was empty after opening the database, outside the onCreate callback.
+
+import 'package:sqflite/sqflite.dart';
+import 'package:path/path.dart';
+
+class DBHelper {
+  static Database? _database;
+
+  static Future<Database> get database async {
+    if (_database != null) return _database!;
+
+    String path = join(
+      await getDatabasesPath(),
+      'food_orders.db',
+    );
+
+    _database = await openDatabase(
+      path,
+      version: 1,
+      onCreate: (db, version) async {
+        await db.execute('''
+          CREATE TABLE orders(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            item_name TEXT,
+            quantity INTEGER
+          )
+        ''');
+      },
+    );
+
+    final db = _database!;
+
+    // Original sample insertion logic
+    final result = await db.rawQuery(
+      'SELECT COUNT(*) FROM orders',
+    );
+
+    int count = Sqflite.firstIntValue(result) ?? 0;
+
+    if (count == 0) {
+      await db.insert('orders', {
+        'item_name': 'Pizza',
+        'quantity': 2,
+      });
+
+      await db.insert('orders', {
+        'item_name': 'Burger',
+        'quantity': 1,
+      });
+
+      await db.insert('orders', {
+        'item_name': 'Pasta',
+        'quantity': 3,
+      });
+    }
+
+    return _database!;
+  }
+
+  static Future<List<Map<String, dynamic>>> getOrders() async {
+    final db = await database;
+    return await db.query('orders');
+  }
+
+  static Future<int> updateOrder(int id, int quantity) async {
+    final db = await database;
+
+    return await db.update(
+      'orders',
+      {'quantity': quantity},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  static Future<int> deleteOrder(int id) async {
+    final db = await database;
+
+    return await db.delete(
+      'orders',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+}
+
+Bug found: If all records were deleted and the app was restarted, the empty-table check inserted the three sample records again. This 
+meant deleted records could reappear.
+
+3. Corrected version:
+Replace lib/db_helper.dart with this code. The sample records are now inserted inside onCreate, so they are added only when the 
+database is first created.
+
+import 'package:sqflite/sqflite.dart';
+import 'package:path/path.dart';
+
+class DBHelper {
+  static Database? _database;
+
+  static Future<Database> get database async {
+    if (_database != null) {
+      return _database!;
+    }
+
+    String path = join(
+      await getDatabasesPath(),
+      'food_orders.db',
+    );
+
+    _database = await openDatabase(
+      path,
+      version: 1,
+      onCreate: (db, version) async {
+        // Create table
+        await db.execute('''
+          CREATE TABLE orders(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            item_name TEXT,
+            quantity INTEGER
+          )
+        ''');
+
+        // Check whether table is empty
+        final result = await db.rawQuery(
+          'SELECT COUNT(*) FROM orders',
+        );
+
+        int count = Sqflite.firstIntValue(result) ?? 0;
+
+        // Insert samples only if table is empty
+        if (count == 0) {
+          await db.insert('orders', {
+            'item_name': 'Pizza',
+            'quantity': 2,
+          });
+
+          await db.insert('orders', {
+            'item_name': 'Burger',
+            'quantity': 1,
+          });
+
+          await db.insert('orders', {
+            'item_name': 'Pasta',
+            'quantity': 3,
+          });
+        }
+      },
+    );
+
+    return _database!;
+  }
+
+  // Get all orders
+  static Future<List<Map<String, dynamic>>> getOrders() async {
+    final db = await database;
+    return await db.query('orders');
+  }
+
+  // Update quantity
+  static Future<int> updateOrder(int id, int quantity) async {
+    final db = await database;
+
+    return await db.update(
+      'orders',
+      {'quantity': quantity},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  // Delete order
+  static Future<int> deleteOrder(int id) async {
+    final db = await database;
+
+    return await db.delete(
+      'orders',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+}
+
+Other files: Keep your existing main.dart and home_screen.dart from Step 1. No changes are required there for this fix.
+
+4. Testing checklist:
+Test these cases in your Android emulator:
+-> First launch: check that Pizza, Burger and Pasta appear.
+
+-> Hot restart: check that the sample records are not duplicated.
+
+-> Update Pizza quantity: check that the new quantity appears.
+
+-> Delete Burger: check that it disappears immediately.
+
+-> Delete all records and restart: check that deleted records do not return.
+
+Step 2 note (3–4 lines):
+While testing the AI-generated code, I found that the sample records could be inserted again when the database was empty after 
+restarting the app. The empty-table check was placed outside the `onCreate` callback. I moved the check and sample insertion inside 
+`onCreate`, so sample records are inserted only when the database is first created. I tested the app by adding, updating, deleting and 
+restarting records.
