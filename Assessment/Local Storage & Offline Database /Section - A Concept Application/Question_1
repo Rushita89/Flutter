@@ -1,0 +1,74 @@
+Question: Why should the restaurant's data be passed through navigation arguments rather than making a fresh network call on the detail 
+screen?
+
+Answer:
+Passing restaurant data through navigation arguments is better because the data has already been fetched on the Home screen.
+-> Avoids extra API calls: No need to request the same restaurant data again.
+
+-> Faster loading: The detail screen can display information immediately.
+
+-> Reduces server requests: Saves network bandwidth and server resources.
+
+-> Better user experience: The user does not have to wait for another network response.
+
+Question: Describe the Flutter approach you would use and explain one trade-off this introduces when the dataset is very large.
+
+Answer:
+I would create a Restaurant model containing restaurant details such as name, menu, rating and delivery time.
+
+Step - 1 Create a Restaurant model:
+class Restaurant {
+  String name;
+  List<String> menu;
+  double rating;
+  String deliveryTime;
+
+  Restaurant({
+    required this.name,
+    required this.menu,
+    required this.rating,
+    required this.deliveryTime,
+  });
+}
+
+Step - 2 Pass data when tapping a restaurant card:
+Navigator.push(
+  context,
+  MaterialPageRoute(
+    builder: (context) => RestaurantDetailScreen(
+      restaurant: restaurant,
+    ),
+  ),
+);
+
+Step - 3 Receive data on the detail screen:
+class RestaurantDetailScreen extends StatelessWidget {
+  final Restaurant restaurant;
+
+  const RestaurantDetailScreen({
+    super.key,
+    required this.restaurant,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(restaurant.name),
+      ),
+      body: Column(
+        children: [
+          Text("Rating: ${restaurant.rating}"),
+          Text("Delivery: ${restaurant.deliveryTime}"),
+          Text("Menu: ${restaurant.menu.join(", ")}"),
+        ],
+      ),
+    );
+  }
+}
+
+Trade-off when the dataset is very large:
+Passing a large amount of data through navigation arguments can consume more memory and make navigation slower.
+
+Solution: Pass only the restaurant ID or essential information through navigation arguments, then fetch the remaining details from the 
+API or database on the detail screen.
