@@ -1,0 +1,44 @@
+<p>Create a Flutter project named 'catalogue_app' and add 'lib/api_fact_sheet.dart', a plain Dart program with a Map describing one real 
+API call: the request (method, full URL, host, path) and the response (status code, content type and the id, title, price and category from 
+the body). Open https://dummyjson.com/products/1 in your browser, read the values in DevTools (Network tab) and print an aligned fact sheet. 
+Run it with `dart run lib/api_fact_sheet.dart`. Hint: Reload the page with the Network tab already open. Constraint: Do not use any package.
+</p>
+
+void main() {
+  Map<String, dynamic> apiFactSheet = {
+    'Request': {
+      'Method': 'GET',
+      'Full URL': 'https://dummyjson.com/products/1',
+      'Host': 'dummyjson.com',
+      'Path': '/products/1',
+    },
+    'Response': {
+      'Status Code': 200,
+      'Content Type': 'application/json',
+      'ID': 1,
+      'Title': 'Essence Mascara Lash Princess',
+      'Price': 9.99,
+      'Category': 'beauty',
+    },
+  };
+
+  print('==============================================');
+  print('              API FACT SHEET');
+  print('==============================================');
+
+  print('\nREQUEST');
+  print('----------------------------------------------');
+
+  apiFactSheet['Request'].forEach((key, value) {
+    print('${key.padRight(18)} : $value');
+  });
+
+  print('\nRESPONSE');
+  print('----------------------------------------------');
+
+  apiFactSheet['Response'].forEach((key, value) {
+    print('${key.padRight(18)} : $value');
+  });
+
+  print('\n==============================================');
+}
