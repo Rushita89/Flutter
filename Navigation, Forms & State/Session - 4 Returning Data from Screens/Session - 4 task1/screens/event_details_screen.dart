@@ -1,0 +1,165 @@
+import 'package:flutter/material.dart';
+import '../models/event.dart';
+import '../models/pass_choice.dart';
+import '../app_routes.dart';
+
+class EventDetailsScreen extends StatefulWidget {
+  const EventDetailsScreen({super.key});
+
+  @override
+  State<EventDetailsScreen> createState() =>
+      _EventDetailsScreenState();
+}
+
+class _EventDetailsScreenState extends State<EventDetailsScreen> {
+  PassChoice? selectedPass;
+
+  @override
+  Widget build(BuildContext context) {
+    final event =
+    ModalRoute.of(context)!.settings.arguments as Event?;
+
+    if (event == null) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Event Details'),
+          backgroundColor: Colors.deepPurple,
+          foregroundColor: Colors.white,
+        ),
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text(
+                'No event selected',
+                style: TextStyle(fontSize: 22),
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                child: const Text('Back'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final int total = event.fee + (selectedPass?.price ?? 0);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Event Details'),
+        backgroundColor: Colors.deepPurple,
+        foregroundColor: Colors.white,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(
+              Icons.celebration,
+              size: 60,
+              color: Colors.deepPurple,
+            ),
+
+            const SizedBox(height: 20),
+
+            Text(
+              event.title,
+              style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            Text('Date: ${event.date}'),
+            const SizedBox(height: 12),
+
+            Text('Venue: ${event.venue}'),
+            const SizedBox(height: 12),
+
+            Text(
+              'Event Fee: ${event.fee == 0 ? 'Free' : '₹${event.fee}'}',
+            ),
+
+            const SizedBox(height: 20),
+
+            Text(
+              selectedPass == null
+                  ? 'Pass: Not selected'
+                  : 'Pass: ${selectedPass!.name}',
+              style: const TextStyle(fontSize: 18),
+            ),
+
+            const SizedBox(height: 10),
+
+            Text(
+              selectedPass == null
+                  ? 'Pass Price: Not selected'
+                  : 'Pass Price: ₹${selectedPass!.price}',
+              style: const TextStyle(fontSize: 18),
+            ),
+
+            const SizedBox(height: 15),
+
+            Text(
+              'Total: ₹$total',
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: Colors.deepPurple,
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            ElevatedButton(
+              onPressed: () async {
+                final result =
+                await Navigator.pushNamed<PassChoice>(
+                  context,
+                  AppRoutes.passType,
+                );
+
+                // Update only when a pass is selected.
+                // Pressing Back returns null, so the old choice stays.
+                if (result != null) {
+                  setState(() {
+                    selectedPass = result;
+                  });
+                }
+              },
+              child: Text(
+                selectedPass == null
+                    ? 'Choose Pass'
+                    : 'Change Pass',
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pushNamed(
+                  context,
+                  AppRoutes.register,
+                  arguments: {
+                    'title': event.title,
+                    'fee': event.fee,
+                  },
+                );
+              },
+              child: const Text('Register'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
